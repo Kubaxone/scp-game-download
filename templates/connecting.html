@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SCP Foundation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app-launch.css') }}">
+
+    <style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+        background: black;
+        color: white;
+    }
+
+    .app-container {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
+
+    .loader {
+        margin-top: 20px;
+        width: 65px;
+        height: 65px;
+        border: 6px solid rgba(255,255,255,0.15);
+        border-top: 6px solid orange;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        display: none;
+    }
+
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    #launch-button,
+    #retry-button,
+    #start-button {
+        margin-top: 25px;
+        padding: 15px 40px;
+        font-size: 22px;
+        border: none;
+        border-radius: 12px;
+        color: white;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    #start-button {
+        background: #ff9500;
+    }
+
+    #start-button:hover {
+        transform: scale(1.05);
+        background: #ffad33;
+    }
+
+    #launch-button {
+        background: #37d64a;
+        display: none;
+    }
+
+    #launch-button:hover {
+        transform: scale(1.05);
+        background: #4df563;
+    }
+
+    #retry-button {
+        background: #ff7b00;
+        display: none;
+    }
+
+    #retry-button:hover {
+        transform: scale(1.05);
+        background: #ff962e;
+    }
+
+    /* Bottom left bytes counter */
+    #bytes-box {
+        position: fixed;
+        bottom: 12px;
+        left: 12px;
+        background: rgba(0,0,0,0.6);
+        color: #00ff99;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: monospace;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    </style>
+</head>
+
+<body>
+
+<!-- AUDIO -->
+<audio id="startup-sound">
+    <source src="{{ url_for('static', filename='open.mp3') }}" type="audio/mpeg">
+</audio>
+
+<audio id="click-sound">
+    <source src="{{ url_for('static', filename='click.mp3') }}" type="audio/mpeg">
+</audio>
+
+<div class="app-container phase-orange" id="app">
+
+    <h1 class="title">S.C.P Foundation App</h1>
+
+    <p class="text" id="status-text">
+        Press Start To Initialize Connection
+    </p>
+
+    <div class="loader" id="loader"></div>
+
+    <!-- START BUTTON -->
+    <button id="start-button">Start</button>
+
+    <!-- PLAY BUTTON -->
+    <button id="launch-button">Play</button>
+
+    <!-- RETRY BUTTON -->
+    <button id="retry-button">Retry</button>
+
+    <!-- Bottom Left Bytes -->
+    <div id="bytes-box">
+        Bytes Received: 0 B
+    </div>
+
+</div>
+
+<script>
+const app = document.getElementById("app");
+
+const startButton = document.getElementById("start-button");
+const button = document.getElementById("launch-button");
+const retryButton = document.getElementById("retry-button");
+
+const statusText = document.getElementById("status-text");
+const loader = document.getElementById("loader");
+const bytesBox = document.getElementById("bytes-box");
+
+const startupSound = document.getElementById("startup-sound");
+const clickSound = document.getElementById("click-sound");
+
+/* STARTUP BUTTON */
+startButton.addEventListener("click", async function () {
+
+    // PLAY OPEN SOUND
+    startupSound.volume = 1.0;
+
+    try {
+        await startupSound.play();
+    } catch (e) {
+        console.log("Could not play startup sound");
+    }
+
+    startButton.style.display = "none";
+
+    setTimeout(() => {
+        app.classList.remove("phase-orange");
+        app.classList.add("phase-black");
+    }, 1000);
+
+    connectToServer();
+});
+
+/* CONNECT FUNCTION */
+async function connectToServer() {
+
+    loader.style.display = "block";
+
+    retryButton.style.display = "none";
+    button.style.display = "none";
+
+    statusText.innerText = "Connecting to server...";
+    statusText.style.color = "white";
+
+    bytesBox.innerText = "Bytes Received: 0 B";
+
+    try {
+
+        const response = await fetch("https://scp.kubaxone.qzz.io/cursor-game/health");
+
+        const reader = response.body.getReader();
+
+        let receivedLength = 0;
+        let chunks = [];
+
+        while (true) {
+
+            const { done, value } = await reader.read();
+
+            if (done) break;
+
+            chunks.push(value);
+            receivedLength += value.length;
+
+            bytesBox.innerText =
+                "Bytes Received: " + receivedLength + " B";
+        }
+
+        const chunksAll = new Uint8Array(receivedLength);
+
+        let position = 0;
+
+        for (let chunk of chunks) {
+            chunksAll.set(chunk, position);
+            position += chunk.length;
+        }
+
+        const result = new TextDecoder("utf-8").decode(chunksAll);
+
+        if (result.trim() === "Ok <tag> google. connect. app. app. param app parameter <tag> <text> This helps the game validate something but i not sure <text> <banana> True <banana> <digitalidentify> kb-29392h2833hf73b37f31hf8103-2h3bd72bv72bf72bg62b2bbbanana2121213192h2833hf73b37f31hf8103-2h3bd72bv72bf72bg62b2b92h2833hf73b37f31hf8103-2h3bd72bv72bf72bg62b2b92h2833hf73b37f31hf8103-2h3bd72bv72bf72bg62b2b-2026 <digitalindentify>") {
+
+            // PLAY CLICK SOUND
+            clickSound.volume = 1.0;
+
+            try {
+                clickSound.currentTime = 0;
+                clickSound.play();
+            } catch (e) {
+                console.log("Could not play click sound");
+            }
+
+            statusText.innerText = "Connected successfully.";
+
+            loader.style.display = "none";
+
+            button.style.display = "inline-block";
+
+        } else {
+
+            throw new Error("Unexpected response");
+        }
+
+    } catch (error) {
+
+        loader.style.display = "none";
+
+        retryButton.style.display = "inline-block";
+
+        statusText.innerText = "Error while connecting to server";
+
+        statusText.style.color = "#ff5555";
+    }
+}
+
+/* RETRY BUTTON */
+retryButton.addEventListener("click", function () {
+
+    clickSound.currentTime = 0;
+    clickSound.play();
+
+    connectToServer();
+});
+
+/* PLAY BUTTON */
+button.addEventListener("click", function () {
+
+    clickSound.currentTime = 0;
+    clickSound.play();
+
+    setTimeout(() => {
+        window.location.href = "https://scp.kubaxone.qzz.io/cursor-game";
+    }, 200);
+});
+</script>
+
+</body>
+</html>

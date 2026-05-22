@@ -1,0 +1,70 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    transition: 0.5s ease;
+}
+
+/* Container */
+.app-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+    transition: 1s ease;
+}
+
+/* PHASE 1 - ORANGE */
+.phase-orange {
+    background: linear-gradient(135deg, #ff8800, #ffb347);
+    color: #111;
+}
+
+/* PHASE 2 - BLACK */
+.phase-black {
+    background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+    color: #ff8800;
+}
+
+.title {
+    font-size: 36px;
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+}
+
+.text {
+    max-width: 700px;
+    margin: 10px 0;
+    font-size: 16px;
+    opacity: 0.9;
+}
+
+/* Button */
+#launch-button {
+    margin-top: 30px;
+    padding: 12px 24px;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 8px;
+    transition: 0.3s ease;
+}
+
+/* button orange phase */
+.phase-orange #launch-button {
+    background: #111;
+    color: #ffb347;
+}
+
+/* button black phase */
+.phase-black #launch-button {
+    background: #ff8800;
+    color: #111;
+}
+
+#launch-button:hover {
+    transform: scale(1.05);
+}
